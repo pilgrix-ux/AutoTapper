@@ -50,7 +50,7 @@
     <string name="config_title">Tap settings</string>
     <string name="config_intro">Points are tapped in order. The wait between points is the base interval plus a random extra delay. Tap duration controls how long each press is held.</string>
     <string name="interval_label">Base interval</string>
-    <string name="interval_help">Milliseconds between taps. The minimum is 2 ms. A shorter interval requests a faster pace but does not guarantee that the target app receives every tap.</string>
+    <string name="interval_help">Milliseconds between taps. The minimum is 1 ms. A shorter interval requests a faster pace but does not guarantee that the target app receives every tap.</string>
     <string name="random_extra_label">Random extra delay</string>
     <string name="random_extra_help">Add a random delay from 0 up to this value after the base interval. Set to 0 for a steady pace.</string>
     <string name="tap_duration_label">Tap hold duration</string>
@@ -63,8 +63,8 @@
     <string name="config_summary_template">Multi-point cycle · %1$d points\nWait after each point: %2$d–%3$d ms\nTap hold duration: %4$d ms\nRounds: %5$s</string>
     <string name="config_summary_repeat_infinite">Unlimited (stop manually)</string>
     <string name="config_summary_repeat_finite">%1$d rounds</string>
-    <string name="config_summary_invalid">Enter valid settings: interval must be at least 2 ms, tap duration must be from 1 to 2,000 ms, and no field can be empty.</string>
-    <string name="interval_adjusted_note">The interval was below 2 ms, so it was raised to 2 ms.</string>
+    <string name="config_summary_invalid">Enter valid settings: interval must be at least 1 ms, tap duration must be from 1 to 2,000 ms, and no field can be empty.</string>
+    <string name="interval_adjusted_note">The interval was below 1 ms, so it was raised to 1 ms.</string>
     <string name="tap_duration_adjusted_note">The tap duration was outside 1–2,000 ms, so it was adjusted to the nearest limit.</string>
     <string name="start_clicking">Start tapping</string>
     <string name="stop_clicking">Stop tapping</string>
