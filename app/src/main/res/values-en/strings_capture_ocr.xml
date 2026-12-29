@@ -19,7 +19,7 @@
     <string name="ocr_error_http_auth">The OCR service rejected the access token (HTTP %1$d). Enter your AI Studio token again in Settings.</string>
     <string name="ocr_error_http_too_large">The image is too large for the OCR service (HTTP 413).</string>
     <string name="ocr_error_http_bad_request">The OCR service rejected the request parameters (HTTP 422). Check the service address in Settings.</string>
-    <string name="ocr_error_http_quota">Today's free quota has been used (HTTP 429). Try again tomorrow or request a higher quota in AI Studio.</string>
+    <string name="ocr_error_http_quota">Today\'s free quota has been used (HTTP 429). Try again tomorrow or request a higher quota in AI Studio.</string>
     <string name="ocr_error_http_busy">The OCR service is busy (HTTP %1$d). Try again shortly.</string>
     <string name="ocr_error_http_other">The OCR service returned an unexpected status code (HTTP %1$d).</string>
 </resources>
