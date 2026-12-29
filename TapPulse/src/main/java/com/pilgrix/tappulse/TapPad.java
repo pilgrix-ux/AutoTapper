@@ -13,10 +13,11 @@ class TapPad extends View {
   private final Runnable tick = this::report;
   private Listener listener;
   private int total, most;
+  private boolean scheduled;
   TapPad(Context c, Listener l) { super(c); listener = l; setBackground(Ui.box(c, Ui.SURFACE, 16)); }
   void reset() { dots.clear(); times.clear(); total = most = 0; report(); invalidate(); }
   private void report() {
-    removeCallbacks(tick);
+    removeCallbacks(tick); scheduled = false;
     while (!times.isEmpty() && SystemClock.uptimeMillis() - times.get(0) > 1000) times.remove(0);
     listener.stats(total, times.size(), most);
     if (!times.isEmpty()) postDelayed(tick, 100);
@@ -29,7 +30,8 @@ class TapPad extends View {
       times.add(SystemClock.uptimeMillis());
       dots.add(new float[]{e.getX(i), e.getY(i)});
       if (dots.size() > 12) dots.remove(0);
-      report(); invalidate();
+      if (!scheduled) { scheduled = true; postDelayed(tick, 100); }
+      invalidate();
     }
     return true;
   }
