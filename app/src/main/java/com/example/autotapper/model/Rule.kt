@@ -13,8 +13,8 @@ data class Rule(
     val name: String,
     val steps: List<Step> = emptyList(),
     val loopCount: Int = 0,          // 0 = 无限循环
-    val intervalMs: Long = 100L,     // 每步之间的间隔
-    val randomExtraMs: Long = 80L,   // 间隔上再随机加 0..randomExtraMs
+    val intervalMs: Long = 2L,     // 每步之间的间隔
+    val randomExtraMs: Long = 0L,   // 间隔上再随机加 0..randomExtraMs
     val updatedAt: Long = 0L
 ) {
 
@@ -42,7 +42,7 @@ data class Rule(
                 name = obj.optString("name", "未命名规则"),
                 steps = steps,
                 loopCount = obj.optInt("loopCount", 0),
-                intervalMs = obj.optLong("intervalMs", 100L).coerceAtLeast(0L),
+                intervalMs = obj.optLong("intervalMs", 2L).coerceAtLeast(0L),
                 randomExtraMs = obj.optLong("randomExtraMs", 0L).coerceAtLeast(0L),
                 updatedAt = obj.optLong("updatedAt", 0L)
             )
