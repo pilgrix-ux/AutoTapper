@@ -17,13 +17,13 @@ object AutoTapperConfig {
     const val KEY_CONSOLE_DOCK_RIGHT = "console_dock_right"
 
     // 点击配置的默认值与取值范围
-    const val DEFAULT_INTERVAL_MS = 100L
-    const val DEFAULT_RANDOM_EXTRA_MS = 80L
+    const val DEFAULT_INTERVAL_MS = 2L
+    const val DEFAULT_RANDOM_EXTRA_MS = 0L
     const val DEFAULT_REPEAT_COUNT = 0
-    const val DEFAULT_TAP_DURATION_MS = 50L
+    const val DEFAULT_TAP_DURATION_MS = 1L
 
-    const val MIN_INTERVAL_MS = 100L
-    const val MIN_TAP_DURATION_MS = 10L
+    const val MIN_INTERVAL_MS = 2L
+    const val MIN_TAP_DURATION_MS = 1L
     const val MAX_TAP_DURATION_MS = 2_000L
 
     // 更新检查：用户主动忽略的版本、最近一次已提醒过的版本
