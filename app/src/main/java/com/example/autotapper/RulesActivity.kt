@@ -983,7 +983,7 @@ class RulesActivity : AppCompatActivity() {
         }
     }
 
-    /** 基础点击的对话框：X / Y / 按住时长（10..2000，默认 50）。确定时先校验再建。 */
+    /** 基础点击的对话框：X / Y / 按住时长（1..2000，默认 1）。确定时先校验再建。 */
     private fun showCoreStepDialog(existing: CoreStep?, onDone: (Int, Int, Long) -> Unit) {
         if (isFinishing || isDestroyed) {
             return
@@ -1422,7 +1422,7 @@ class RulesActivity : AppCompatActivity() {
         private const val KEY_STEP_FILTER = "step_filter_plugin_id"
 
         private const val CORE_TAP_TIMEOUT_MS = 5_000L
-        private const val TAP_DURATION_MIN = 10L
+        private const val TAP_DURATION_MIN = 1L
         private const val TAP_DURATION_MAX = 2_000L
     }
 }
