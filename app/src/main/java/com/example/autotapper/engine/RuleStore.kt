@@ -150,7 +150,7 @@ object RuleStore {
 
         val migrated = StepJson.migrateLegacyPoints(
             pointsJson = pointsRaw,
-            intervalMs = prefs.getLong(AutoTapperConfig.KEY_INTERVAL_MS, 100L),
+            intervalMs = prefs.getLong(AutoTapperConfig.KEY_INTERVAL_MS, AutoTapperConfig.DEFAULT_INTERVAL_MS),
             randomExtraMs = prefs.getLong(AutoTapperConfig.KEY_RANDOM_EXTRA_MS, 0L),
             repeatCount = prefs.getInt(AutoTapperConfig.KEY_REPEAT_COUNT, 0)
         ) ?: run {
@@ -158,7 +158,7 @@ object RuleStore {
             if (legacyX >= 0 && legacyY >= 0) {
                 StepJson.migrateLegacyPoints(
                     pointsJson = "[]",
-                    intervalMs = 100L,
+                    intervalMs = AutoTapperConfig.DEFAULT_INTERVAL_MS,
                     randomExtraMs = 0L,
                     repeatCount = 0
                 )
