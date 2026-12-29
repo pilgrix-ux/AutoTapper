@@ -32,7 +32,7 @@ data class CoreStep(
 
     companion object {
         const val TYPE = "core.tap"
-        const val DEFAULT_DURATION_MS = 50L
+        const val DEFAULT_DURATION_MS = 1L
     }
 }
 
