@@ -12,7 +12,7 @@ public class TapService extends AccessibilityService {
   static TapService instance;
   private final Handler handler = new Handler(Looper.getMainLooper());
   private final ArrayList<View> targets = new ArrayList<>();
-  private final int[] rates = {5, 10, 20, 30};
+  private final int[] rates = {10, 30, 60, 100};
   private int rate = 1, run;
   private boolean running;
   private WindowManager wm;
@@ -107,24 +107,30 @@ public class TapService extends AccessibilityService {
     if (!running) return;
     running = false; run++; start.setText("Start"); start.setBackground(Ui.box(this, Ui.BLUE, 12)); touchable(true);
   }
+  // Each gesture carries a short burst (about 100 ms) so there is no system round trip between taps.
   private void tap(final int id) {
     if (!running || id != run) return;
-    GestureDescription.Builder g = new GestureDescription.Builder();
-    int strokes = 0;
+    ArrayList<int[]> points = new ArrayList<>();
     for (View t : targets) {
       int[] at = new int[2]; t.getLocationOnScreen(at);
       int x = at[0] + t.getWidth() / 2, y = at[1] + t.getHeight() / 2;
-      if (under(panel, x, y) || under(bubble, x, y)) continue; // never tap our own controls
-      strokes++;
-      Path path = new Path();
-      path.moveTo(Math.max(0, at[0] + t.getWidth() / 2), Math.max(0, at[1] + t.getHeight() / 2));
-      g.addStroke(new GestureDescription.StrokeDescription(path, 0, 20));
+      if (!under(panel, x, y) && !under(bubble, x, y)) points.add(new int[]{Math.max(0, x), Math.max(0, y)});
     }
-    if (strokes == 0) { stop(); return; }
-    final long began = SystemClock.uptimeMillis();
+    if (points.isEmpty()) { stop(); return; }
+    int period = 1000 / rates[rate], hold = Math.min(20, Math.max(5, period / 2));
+    int repeats = Math.max(1, Math.min(GestureDescription.getMaxStrokeCount() / points.size(), rates[rate] / 10));
+    GestureDescription.Builder g = new GestureDescription.Builder();
+    for (int n = 0; n < repeats; n++) {
+      for (int[] point : points) {
+        Path path = new Path();
+        path.moveTo(point[0], point[1]);
+        g.addStroke(new GestureDescription.StrokeDescription(path, n * period, hold));
+      }
+    }
+    final long began = SystemClock.uptimeMillis(), length = repeats * period;
     boolean ok = dispatchGesture(g.build(), new GestureResultCallback() {
       @Override public void onCompleted(GestureDescription x) {
-        handler.postDelayed(() -> tap(id), Math.max(1, 1000 / rates[rate] - (SystemClock.uptimeMillis() - began)));
+        handler.postDelayed(() -> tap(id), Math.max(0, length - (SystemClock.uptimeMillis() - began)));
       }
       @Override public void onCancelled(GestureDescription x) { handler.postDelayed(() -> tap(id), 100); }
     }, handler);
