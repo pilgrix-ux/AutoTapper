@@ -1,0 +1,25 @@
+<resources>
+    <string name="capture_notification_channel">Screen capture</string>
+    <string name="capture_notification_title">AutoTapper is capturing the screen</string>
+    <string name="capture_notification_text">A plugin can read the screen. Stop screen sharing from this notification at any time.</string>
+    <string name="capture_unavailable">Screen capture is not available on this device.</string>
+    <string name="capture_permission_denied">Screen capture permission was not granted. Steps that need to read the screen will be unavailable.</string>
+    <string name="capture_start_failed">Could not start screen capture. Please grant screen-sharing permission again.</string>
+    <string name="ocr_status_disabled">OCR is disabled. Steps that need text recognition will report that this capability is unavailable.</string>
+    <string name="ocr_status_no_token">OCR has no access token. Add your AI Studio access token to use it.</string>
+    <string name="ocr_status_bad_endpoint">The OCR service address must be a valid HTTPS URL. Check it in Settings.</string>
+    <string name="ocr_status_ready">OCR is ready. Requests will be sent to %1$s.</string>
+    <string name="ocr_error_not_configured">OCR is not configured. Add an access token in Settings first.</string>
+    <string name="ocr_error_encode">The screenshot could not be converted to an image. Nothing was uploaded.</string>
+    <string name="ocr_error_empty">The OCR service did not recognize any text.</string>
+    <string name="ocr_error_failed">The OCR task failed.</string>
+    <string name="ocr_error_timeout">OCR timed out after waiting %1$d seconds.</string>
+    <string name="ocr_error_network">Could not connect to the OCR service. Check your network (%1$s).</string>
+    <string name="ocr_error_unexpected">An unexpected OCR error occurred (%1$s).</string>
+    <string name="ocr_error_http_auth">The OCR service rejected the access token (HTTP %1$d). Enter your AI Studio token again in Settings.</string>
+    <string name="ocr_error_http_too_large">The image is too large for the OCR service (HTTP 413).</string>
+    <string name="ocr_error_http_bad_request">The OCR service rejected the request parameters (HTTP 422). Check the service address in Settings.</string>
+    <string name="ocr_error_http_quota">Today's free quota has been used (HTTP 429). Try again tomorrow or request a higher quota in AI Studio.</string>
+    <string name="ocr_error_http_busy">The OCR service is busy (HTTP %1$d). Try again shortly.</string>
+    <string name="ocr_error_http_other">The OCR service returned an unexpected status code (HTTP %1$d).</string>
+</resources>
