@@ -45,7 +45,7 @@ class IntervalStepPolicy(
 ) : StepPolicy {
 
     override suspend fun beforeStep(rule: Rule, step: Step, index: Int) {
-        if (index == 0) return
+        // Apply the interval to every tap, including a single-point loop and the start of each round.
         val wait = rule.intervalMs + if (rule.randomExtraMs > 0) {
             random.nextLong(rule.randomExtraMs + 1)
         } else {
