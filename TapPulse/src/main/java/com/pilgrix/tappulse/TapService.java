@@ -55,13 +55,13 @@ public class TapService extends AccessibilityService {
   }
   private Button button(String text, View.OnClickListener l) {
     Button b = Ui.button(this, text, Ui.LINE); b.setOnClickListener(l); stopOnTouch(b);
-    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 76), Ui.dp(this, 48));
-    lp.setMargins(0, Ui.dp(this, 3), 0, Ui.dp(this, 3)); panel.addView(b, lp); return b;
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 48));
+    lp.setMargins(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0); b.setPadding(0, 0, 0, 0); b.setTextSize(13); panel.addView(b, lp); return b;
   }
   void show() {
     if (panel != null) return;
     panel = new LinearLayout(this);
-    panel.setOrientation(LinearLayout.VERTICAL);
+    panel.setOrientation(LinearLayout.HORIZONTAL);
     panel.setBackground(Ui.box(this, Ui.SURFACE, 16));
     int pad = Ui.dp(this, 6); panel.setPadding(pad, pad, pad, pad);
     start = button("Start", v -> { if (running) stop(); else begin(); });
@@ -70,7 +70,8 @@ public class TapService extends AccessibilityService {
     button("Remove", v -> { if (targets.size() > 1) wm.removeView(targets.remove(targets.size() - 1)); });
     button(rates[rate] + "/s", v -> { rate = (rate + 1) % rates.length; ((Button) v).setText(rates[rate] + "/s"); });
     button("Close", v -> close());
-    WindowManager.LayoutParams p = params(0, 200, -2);
+    WindowManager.LayoutParams p = params(0, Ui.dp(this, 16), -2);
+    p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
     wm.addView(panel, p);
     addTarget();
   }
@@ -79,7 +80,7 @@ public class TapService extends AccessibilityService {
     TextView t = new TextView(this);
     t.setText(String.valueOf(targets.size() + 1));
     t.setGravity(Gravity.CENTER); t.setTextColor(-1); t.setBackground(Ui.box(this, 0xcc3d6ff0, 30));
-    final WindowManager.LayoutParams p = params(Ui.dp(this, 120 + targets.size() % 4 * 60), Ui.dp(this, 420 + targets.size() / 4 * 60), Ui.dp(this, 48));
+    final WindowManager.LayoutParams p = params(Ui.dp(this, 40 + targets.size() % 4 * 64), Ui.dp(this, 220 + targets.size() / 4 * 64), Ui.dp(this, 48));
     final float[] d = new float[2];
     t.setOnTouchListener((v, e) -> {
       if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { d[0] = e.getRawX() - p.x; d[1] = e.getRawY() - p.y; }
@@ -109,12 +110,17 @@ public class TapService extends AccessibilityService {
   private void tap(final int id) {
     if (!running || id != run) return;
     GestureDescription.Builder g = new GestureDescription.Builder();
+    int strokes = 0;
     for (View t : targets) {
       int[] at = new int[2]; t.getLocationOnScreen(at);
+      int x = at[0] + t.getWidth() / 2, y = at[1] + t.getHeight() / 2;
+      if (under(panel, x, y) || under(bubble, x, y)) continue; // never tap our own controls
+      strokes++;
       Path path = new Path();
       path.moveTo(Math.max(0, at[0] + t.getWidth() / 2), Math.max(0, at[1] + t.getHeight() / 2));
       g.addStroke(new GestureDescription.StrokeDescription(path, 0, 20));
     }
+    if (strokes == 0) { stop(); return; }
     final long began = SystemClock.uptimeMillis();
     boolean ok = dispatchGesture(g.build(), new GestureResultCallback() {
       @Override public void onCompleted(GestureDescription x) {
@@ -123,6 +129,10 @@ public class TapService extends AccessibilityService {
       @Override public void onCancelled(GestureDescription x) { handler.postDelayed(() -> tap(id), 100); }
     }, handler);
     if (!ok) handler.postDelayed(() -> tap(id), 100);
+  }
+  private boolean under(View v, int x, int y) {
+    int[] at = new int[2]; v.getLocationOnScreen(at);
+    return x >= at[0] && x < at[0] + v.getWidth() && y >= at[1] && y < at[1] + v.getHeight();
   }
   private void close() {
     stop();
