@@ -1,6 +1,17 @@
-# 更新日志
+# Changelog
+
+## v1.4.2
+
+- Add English translations throughout the app, including Rules, Settings, Logs, Plugins, and the floating controller.
+- Keep the app interface in English independently of the Android system language.
+- Fix first-run Start so it opens the floating point picker when no points are configured.
+- Route empty rules to the Rules screen and open the selected input permission when it is missing.
+- Correct the permission readiness count: Shizuku is an alternative to Accessibility.
+- Fix Shizuku InputManager invocation and check whether Android accepts the injected tap events.
+- Reduce the default requested interval to 1 ms and tap hold duration to 1 ms.
 
 ## v1.4.0（2026-11-22）
+
 
 ### 新增
 
