@@ -17,12 +17,35 @@ public class TapService extends AccessibilityService {
   private boolean running;
   private WindowManager wm;
   private LinearLayout panel;
-  private Button start;
+  private Button start, bubble;
 
-  @Override protected void onServiceConnected() { instance = this; wm = (WindowManager) getSystemService(WINDOW_SERVICE); }
+  @Override protected void onServiceConnected() { instance = this; wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+    bubble = Ui.button(this, "Tap", Ui.BLUE);
+    bubble.setOnClickListener(v -> toggle()); stopOnTouch(bubble);
+    WindowManager.LayoutParams p = params(0, 0, Ui.dp(this, 56));
+    p.gravity = Gravity.CENTER_VERTICAL | Gravity.RIGHT;
+    wm.addView(bubble, p);
+    if (Build.VERSION.SDK_INT >= 26) getAccessibilityButtonController().registerAccessibilityButtonCallback(
+      new android.accessibilityservice.AccessibilityButtonController.AccessibilityButtonCallback() {
+        @Override public void onClicked(android.accessibilityservice.AccessibilityButtonController c) { toggle(); }
+      });
+  }
+  // Stop on touch-down: the next injected tap can cancel a finger before it becomes a click.
+  private void stopOnTouch(View view) {
+    view.setOnTouchListener((v, e) -> {
+      if (e.getActionMasked() != MotionEvent.ACTION_DOWN || !running) return false;
+      stop();
+      return v == start || v == bubble;
+    });
+  }
+  @Override protected boolean onKeyEvent(KeyEvent e) {
+    if (!running || e.getKeyCode() != KeyEvent.KEYCODE_VOLUME_DOWN) return false;
+    stop(); return true;
+  }
+  private void toggle() { if (panel == null) show(); else close(); }
   @Override public void onAccessibilityEvent(AccessibilityEvent e) {}
   @Override public void onInterrupt() { stop(); }
-  @Override public void onDestroy() { close(); instance = null; super.onDestroy(); }
+  @Override public void onDestroy() { close(); if (bubble != null) wm.removeView(bubble); instance = null; super.onDestroy(); }
 
   private WindowManager.LayoutParams params(int x, int y, int size) {
     WindowManager.LayoutParams p = new WindowManager.LayoutParams(size, size,
@@ -31,7 +54,7 @@ public class TapService extends AccessibilityService {
     return p;
   }
   private Button button(String text, View.OnClickListener l) {
-    Button b = Ui.button(this, text, Ui.LINE); b.setOnClickListener(l);
+    Button b = Ui.button(this, text, Ui.LINE); b.setOnClickListener(l); stopOnTouch(b);
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 76), Ui.dp(this, 48));
     lp.setMargins(0, Ui.dp(this, 3), 0, Ui.dp(this, 3)); panel.addView(b, lp); return b;
   }
@@ -43,8 +66,8 @@ public class TapService extends AccessibilityService {
     int pad = Ui.dp(this, 6); panel.setPadding(pad, pad, pad, pad);
     start = button("Start", v -> { if (running) stop(); else begin(); });
     start.setBackground(Ui.box(this, Ui.BLUE, 12));
-    button("Add", v -> { if (!running) addTarget(); });
-    button("Remove", v -> { if (!running && targets.size() > 1) wm.removeView(targets.remove(targets.size() - 1)); });
+    button("Add", v -> { addTarget(); });
+    button("Remove", v -> { if (targets.size() > 1) wm.removeView(targets.remove(targets.size() - 1)); });
     button(rates[rate] + "/s", v -> { rate = (rate + 1) % rates.length; ((Button) v).setText(rates[rate] + "/s"); });
     button("Close", v -> close());
     WindowManager.LayoutParams p = params(0, 200, -2);
