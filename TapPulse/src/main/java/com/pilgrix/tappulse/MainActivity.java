@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
     enable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     add(page, enable, 52, 20);
     controls = Ui.button(this, "Show floating controls", Ui.BLUE);
-    controls.setOnClickListener(v -> { if (TapService.instance != null) TapService.instance.show(); });
+    controls.setOnClickListener(v -> { if (TapService.instance != null) TapService.instance.show(); else enable.performClick(); });
     add(page, controls, 52, 8);
 
     LinearLayout stats = new LinearLayout(this);
@@ -63,6 +63,5 @@ public class MainActivity extends Activity {
     boolean ready = TapService.instance != null;
     status.setText(ready ? "Ready to tap" : "Accessibility is off");
     enable.setVisibility(ready ? View.GONE : View.VISIBLE);
-    controls.setEnabled(ready); controls.setAlpha(ready ? 1f : 0.4f);
   }
 }
