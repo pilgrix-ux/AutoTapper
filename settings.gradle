@@ -1,6 +1,7 @@
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
-// CI（GitHub Actions，设置 SKIP_ALIYUN=true）直接使用官方仓库；本地使用阿里云镜像加速
+// CI (GitHub Actions, with SKIP_ALIYUN=true) uses official repositories.
+// Local builds may use the mirrors configured below.
 pluginManagement {
     repositories {
         if (System.getenv("SKIP_ALIYUN") != "true") {
@@ -26,4 +27,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "AutoTapper"
-include(":app")
+include(":app", ":tappulse")
