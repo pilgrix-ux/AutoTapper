@@ -22,13 +22,10 @@ class TapUserService : ITapService.Stub() {
         System.exit(0)
     }
 
-    override fun tap(x: Int, y: Int, durationMs: Int): Boolean = try {
-        injectTap(x, y, durationMs)
-        true
-    } catch (t: Throwable) {
-        Log.w(TAG, "inject tap failed, fallback to input command", t)
-        shell("input swipe $x $y $x $y ${durationMs.coerceAtLeast(1)}")
-    }
+    override fun tap(x: Int, y: Int, durationMs: Int): Boolean =
+        runCatching { injectTap(x, y, durationMs) }
+            .onFailure { Log.w(TAG, "tap injection failed", it) }
+            .getOrDefault(false)
 
     override fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Int): Boolean = try {
         injectSwipe(x1, y1, x2, y2, durationMs)
@@ -52,13 +49,10 @@ class TapUserService : ITapService.Stub() {
         }
     }
 
-    override fun keyEvent(keyCode: Int): Boolean = try {
-        injectKey(keyCode)
-        true
-    } catch (t: Throwable) {
-        Log.w(TAG, "inject key failed, fallback to input command", t)
-        shell("input keyevent $keyCode")
-    }
+    override fun keyEvent(keyCode: Int): Boolean =
+        runCatching { injectKey(keyCode) }
+            .onFailure { Log.w(TAG, "key injection failed", it) }
+            .getOrDefault(false)
 
     override fun inputText(text: String?): Boolean {
         if (text.isNullOrEmpty()) return false
@@ -70,26 +64,29 @@ class TapUserService : ITapService.Stub() {
 
     // ------------------------------------------------------------ 注入实现
 
-    private fun inputManagerInject(): java.lang.reflect.Method {
+    // InputManager.injectInputEvent is an instance method. Keep the manager instance and
+    // invoke the method on it; passing null here caused Shizuku taps to fail.
+    private val inputManager: Any by lazy {
         val managerClass = Class.forName("android.hardware.input.InputManager")
-        val manager = managerClass.getMethod("getInstance").invoke(null)
-        val method = managerClass.getMethod(
+        managerClass.getMethod("getInstance").invoke(null)
+            ?: error("InputManager.getInstance() returned null")
+    }
+
+    private val inject: java.lang.reflect.Method by lazy {
+        Class.forName("android.hardware.input.InputManager").getMethod(
             "injectInputEvent",
             android.view.InputEvent::class.java,
             Int::class.javaPrimitiveType
-        )
-        return method.apply { isAccessible = true }
+        ).apply { isAccessible = true }
     }
 
-    private fun inject(event: MotionEvent) {
-        try {
-            inject.invoke(null, event, INJECT_MODE_ASYNC)
+    private fun inject(event: MotionEvent): Boolean {
+        return try {
+            inject.invoke(inputManager, event, INJECT_MODE_ASYNC) as? Boolean ?: false
         } finally {
             event.recycle()
         }
     }
-
-    private val inject: java.lang.reflect.Method by lazy { inputManagerInject() }
 
     private fun newMotion(
         downTime: Long,
@@ -101,11 +98,19 @@ class TapUserService : ITapService.Stub() {
         source = InputDevice.SOURCE_TOUCHSCREEN
     }
 
-    private fun injectTap(x: Int, y: Int, durationMs: Int) {
+    private fun injectTap(x: Int, y: Int, durationMs: Int): Boolean {
         val downTime = SystemClock.uptimeMillis()
-        inject(newMotion(downTime, downTime, MotionEvent.ACTION_DOWN, x.toFloat(), y.toFloat()))
+        val downAccepted = inject(
+            newMotion(downTime, downTime, MotionEvent.ACTION_DOWN, x.toFloat(), y.toFloat())
+        )
+        if (!downAccepted) return false
+
         if (durationMs > 0) SystemClock.sleep(durationMs.toLong())
-        inject(newMotion(downTime, downTime + durationMs, MotionEvent.ACTION_UP, x.toFloat(), y.toFloat()))
+        // Always send ACTION_UP after an accepted ACTION_DOWN, even if the OS reports a failure.
+        val upAccepted = runCatching {
+            inject(newMotion(downTime, downTime + durationMs, MotionEvent.ACTION_UP, x.toFloat(), y.toFloat()))
+        }.onFailure { Log.w(TAG, "ACTION_UP injection failed", it) }.getOrDefault(false)
+        return downAccepted && upAccepted
     }
 
     private fun injectSwipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Int) {
@@ -162,7 +167,7 @@ class TapUserService : ITapService.Stub() {
         inject(event(MotionEvent.ACTION_UP))
     }
 
-    private fun injectKey(keyCode: Int) {
+    private fun injectKey(keyCode: Int): Boolean {
         val now = SystemClock.uptimeMillis()
         val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0).apply {
             source = InputDevice.SOURCE_KEYBOARD
@@ -170,8 +175,9 @@ class TapUserService : ITapService.Stub() {
         val up = KeyEvent(now, now + 10, KeyEvent.ACTION_UP, keyCode, 0).apply {
             source = InputDevice.SOURCE_KEYBOARD
         }
-        inject.invoke(null, down, INJECT_MODE_ASYNC)
-        inject.invoke(null, up, INJECT_MODE_ASYNC)
+        val downAccepted = inject.invoke(inputManager, down, INJECT_MODE_ASYNC) as? Boolean ?: false
+        val upAccepted = inject.invoke(inputManager, up, INJECT_MODE_ASYNC) as? Boolean ?: false
+        return downAccepted && upAccepted
     }
 
     /** 注入方式输入中文：拆成一个个 KEYCODE 不现实，这里如实返回失败，由上层退到 input text。 */

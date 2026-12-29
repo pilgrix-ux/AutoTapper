@@ -1,6 +1,8 @@
 package com.example.autotapper
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.example.autotapper.capture.LiveCaptureApi
 import com.example.autotapper.ocr.OcrService
 import com.example.autotapper.plugin.host.CapabilityHolder
@@ -17,6 +19,10 @@ class AutoTapperApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Keep the application interface in English, regardless of the device language.
+        runCatching { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en")) }
+
 
         // Application.onCreate 抛异常会让整个进程起不来，这里只记日志、绝不外抛
         runCatching { LogBus.install(this) }

@@ -235,6 +235,12 @@ class MainActivity : AppCompatActivity() {
         tvControllerAlphaValue.text = getString(R.string.controller_alpha_value, alpha * 100)
     }
 
+    private fun isSelectedTapChannelReady(): Boolean = when (AutoTapperConfig.getTapMode(this)) {
+        AutoTapperConfig.TAP_MODE_SHIZUKU ->
+            ShizukuManager.state(this) == ShizukuManager.State.READY
+        else -> PermissionUtils.isAccessibilityServiceEnabled(this, AutoClickService::class.java)
+    }
+
     private fun updateStatus() {
         val overlayGranted = PermissionUtils.isOverlayPermissionGranted(this)
         val accessibilityGranted = PermissionUtils.isAccessibilityServiceEnabled(
@@ -272,8 +278,9 @@ class MainActivity : AppCompatActivity() {
             shizukuState == ShizukuManager.State.READY
         )
 
-        val grantedCount = listOf(overlayGranted, accessibilityGranted, shizukuState == ShizukuManager.State.READY)
-            .count { it }
+        // Shizuku is an alternative to Accessibility, not an additional required permission.
+        // The two required setup permissions are the floating window and the selected tap channel.
+        val grantedCount = listOf(overlayGranted, isSelectedTapChannelReady()).count { it }
         tvHeroFields.text = getString(
             R.string.hero_fields_template,
             BuildConfig.VERSION_NAME,
@@ -368,6 +375,7 @@ class MainActivity : AppCompatActivity() {
         rvPoints.visibility = if (empty) View.GONE else View.VISIBLE
         tvPointsCount.text = getString(R.string.points_count_badge, points.size)
         updateConfigSummary()
+        refreshRunButton()
     }
 
     private fun deletePoint(index: Int) {
@@ -392,8 +400,7 @@ class MainActivity : AppCompatActivity() {
             points.size,
             listOf(
                 PermissionUtils.isOverlayPermissionGranted(this),
-                PermissionUtils.isAccessibilityServiceEnabled(this, AutoClickService::class.java),
-                ShizukuManager.state(this) == ShizukuManager.State.READY
+                isSelectedTapChannelReady()
             ).count { it }
         )
         Toast.makeText(this, getString(R.string.point_deleted_toast, index + 1), Toast.LENGTH_SHORT)
@@ -490,22 +497,62 @@ class MainActivity : AppCompatActivity() {
             refreshRunButton()
             return
         }
-        runCatching { TapScheduler.start(this) }
+
+        // Migrate older saved tap points into a rule before checking the current setup.
+        runCatching { RuleStore.ensureMigrated(this) }
+        val rule = runCatching { RuleStore.currentRule(this) }.getOrNull()
+
+        // First run: open the floating point picker instead of attempting to run an empty rule.
+        if (rule == null && !AutoTapperConfig.hasPoints(this)) {
+            openFloatingController()
+            return
+        }
+
+        // A saved but empty rule needs a tap step; take the user directly to Rules.
+        if (rule != null && rule.steps.isEmpty()) {
+            startActivity(Intent(this, RulesActivity::class.java))
+            return
+        }
+
+        // Ask for the selected input channel's permission instead of silently failing.
+        if (!TapScheduler.isReady(this)) {
+            if (AutoTapperConfig.getTapMode(this) == AutoTapperConfig.TAP_MODE_SHIZUKU) {
+                requestShizukuPermission()
+            } else {
+                Toast.makeText(this, R.string.accessibility_permission_required, Toast.LENGTH_SHORT).show()
+                PermissionUtils.requestAccessibilityPermission(this)
+            }
+            return
+        }
+
+        val started = runCatching { TapScheduler.start(this) }
             .onFailure {
-                LogBus.warn("开始点击失败：" + it.javaClass.simpleName)
+                LogBus.warn("Start tapping failed: " + it.javaClass.simpleName)
                 Toast.makeText(this, R.string.nav_open_failed, Toast.LENGTH_SHORT).show()
             }
+            .getOrDefault(false)
+        if (!started) refreshRunButton()
     }
 
     /** 按钮文案与提示随"有没有规则 / 在不在跑"变化，读数不写死。 */
     private fun refreshRunButton() {
         val button = runButton ?: return
-        button.setLabel(getString(if (isRunning) R.string.nav_run_stop else R.string.nav_run_start))
-        val hint = runHint ?: return
+        runCatching { RuleStore.ensureMigrated(this) }
         val rule = runCatching { RuleStore.currentRule(this) }.getOrNull()
+        val hasPoints = AutoTapperConfig.hasPoints(this)
+        val labelRes = when {
+            isRunning -> R.string.nav_run_stop
+            rule != null && rule.steps.isEmpty() -> R.string.nav_add_rule_steps
+            rule == null && !hasPoints -> R.string.nav_pick_points
+            else -> R.string.nav_run_start
+        }
+        button.setLabel(getString(labelRes))
+
+        val hint = runHint ?: return
         hint.text = when {
             isRunning -> getString(R.string.nav_run_hint_ready)
-            rule == null -> getString(R.string.nav_rule_none)
+            rule == null && !hasPoints -> getString(R.string.nav_rule_none)
+            rule == null && hasPoints -> getString(R.string.nav_points_ready)
             rule.steps.isEmpty() -> getString(R.string.nav_rule_empty, rule.name)
             else -> getString(R.string.nav_rule_current, rule.name, rule.steps.size)
         }
