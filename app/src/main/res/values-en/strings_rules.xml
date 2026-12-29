@@ -60,7 +60,7 @@
     <string name="rules_pick_step_title">Add a step</string>
     <string name="rules_pick_step_title_plugin">Add a step · %1$s</string>
     <string name="rules_pick_core">Basic tap</string>
-    <string name="rules_plugin_entered">Opened rule “%1$s”. Choose this plugin's step from Add step.</string>
+    <string name="rules_plugin_entered">Opened rule “%1$s”. Choose this plugin\'s step from Add step.</string>
     <string name="rules_plugin_unavailable">This plugin has no available step types. It may be disabled or failed to load. Check it in the Plugins screen.</string>
     <string name="rules_plugin_need_rule_title">No rule exists</string>
     <string name="rules_plugin_need_rule_body">This plugin needs a rule before it can be used. Create one now?</string>
