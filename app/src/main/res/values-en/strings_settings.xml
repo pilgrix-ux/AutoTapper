@@ -85,7 +85,7 @@
     <string name="set_timing_calibrating">Calibrating…</string>
     <string name="set_timing_calibrated_ok">Calibration complete. Offset: %1$s ms</string>
     <string name="set_timing_calibrated_failed">Calibration failed. Check your network and try again later.</string>
-    <string name="set_timing_note">Time checks use Beijing time after calibration, regardless of your phone's time zone.</string>
+    <string name="set_timing_note">Time checks use Beijing time after calibration, regardless of your phone\'s time zone.</string>
     <string name="set_logs_count_label">In-memory logs</string>
     <string name="set_logs_count_value">%1$d entries</string>
     <string name="set_logs_count_failed">Could not read the count.</string>
