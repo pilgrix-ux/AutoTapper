@@ -1,4 +1,4 @@
-load('models/peugeot.glb',list=>{const W=[];for(const x of[-.92,.92])for(const z of WZ){const g=new THREE.Group();g.position.set(x,.35,z);g.rotation.order='YXZ';car.add(g);W.push(g);wheels.push(g);if(z>0)front.push(g)}
+load('models/peugeot.glb',list=>{fallbackCarParts.forEach(o=>o.visible=false);const W=[];for(const x of[-.92,.92])for(const z of WZ){const g=new THREE.Group();g.position.set(x,.35,z);g.rotation.order='YXZ';car.add(g);W.push(g);wheels.push(g);if(z>0)front.push(g)}
   for(const o of list){const P=o.geometry.attributes.position,I=o.geometry.index.array,L=[[],[],[],[],[]];
     for(let i=0;i<I.length;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=P.getX(I[i+k])/3;y+=P.getY(I[i+k])/3;z+=P.getZ(I[i+k])/3}
       L[inWheel(x,y,z)?(x>0?2:0)+(z>0?0:1):4].push(I[i],I[i+1],I[i+2])}
