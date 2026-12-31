@@ -1,6 +1,0 @@
-<resources>
-    <string name="rail_collapsed_start_desc">Start tapping. Long-press to expand the controller.</string>
-    <string name="rail_collapsed_stop_desc">Stop tapping</string>
-    <string name="rail_collapsed_expand_desc">Expand controller</string>
-    <string name="rail_collapsed_start_failed">Could not start tapping: the input channel is not ready. Check Accessibility or Shizuku authorization.</string>
-</resources>
