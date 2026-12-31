@@ -10,14 +10,14 @@ window.createImageBitmap=undefined;
 const ph={value:0},amp={value:0},shell=new THREE.Group(),hero=new THREE.Group(),front=[],bodies=[],RO=[0,0],PI=[0,0],HV=[0,0];
 let pv=0,py=0,gear=1,shift=0,damage=0;
 function spring(s,t,dt){s[1]+=((t-s[0])*90-s[1]*9)*dt;return s[0]+=s[1]*dt}
-for(const g of[runner,car]){g.children.forEach(c=>c.visible=false);const sh=part(g,new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}),0,.03,0);sh.rotation.x=-Math.PI/2;sh.scale.set(g===car?1.3:.6,g===car?2.6:.6,1)}
-hero.position.y=1.3;runner.add(hero);car.add(shell);wheels.length=0;
+for(const g of[runner,car]){const sh=part(g,new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}),0,.03,0);sh.rotation.x=-Math.PI/2;sh.scale.set(g===car?1.3:.6,g===car?2.6:.6,1)}
+hero.position.y=1.3;runner.add(hero);const fallbackCarParts=car.children.filter(o=>o!==shell&&o.geometry?.type!=='CircleGeometry');car.add(shell);wheels.length=0;
 function bake(root){root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(!o.isMesh)return;const g=new THREE.BufferGeometry();
   for(const[n,t]of Object.entries(o.geometry.attributes)){const k=t.itemSize,a=new t.array.constructor(t.count*k),f=['getX','getY','getZ','getW'];for(let i=0;i<t.count;i++)for(let c=0;c<k;c++)a[i*k+c]=t[f[c]](i);g.setAttribute(n,new THREE.BufferAttribute(a,k,t.normalized))}
   g.setIndex(o.geometry.index?Array.from(o.geometry.index.array):[...Array(g.attributes.position.count).keys()]);g.applyMatrix4(o.matrixWorld);
   const m=o.material;if(m.map)m.map.encoding=THREE.LinearEncoding;m.envMap=cubeRT.texture;m.side=THREE.DoubleSide;out.push(new THREE.Mesh(g,m))});return out}
-function load(url,done){fetch(url).then(r=>{if(!r.ok)throw new Error('Could not load '+url+' ('+r.status+')');return r.arrayBuffer()}).then(b=>new THREE.GLTFLoader().parse(b,'',g=>done(bake(g.scene)),e=>{throw e})).catch(e=>{const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:100;background:#c00;color:#fff;padding:16px;white-space:pre-wrap';d.textContent='Game asset error: '+e.message;document.body.append(d);console.error(e)})}
-load('models/runner.glb',list=>{for(const o of list){o.geometry.translate(0,1,0).scale(1.35,1.35,1.35);o.position.y=-1.3;o.frustumCulled=false;
+function load(url,done){fetch(url).then(r=>{if(!r.ok)throw new Error('Could not load '+url+' ('+r.status+')');return r.arrayBuffer()}).then(b=>new THREE.GLTFLoader().parse(b,'',g=>done(bake(g.scene)),e=>{throw e})).catch(e=>{console.warn('Using the built-in fallback model for '+url,e)})}
+load('models/runner.glb',list=>{body.visible=false;for(const o of list){o.geometry.translate(0,1,0).scale(1.35,1.35,1.35);o.position.y=-1.3;o.frustumCulled=false;
   o.material.onBeforeCompile=p=>{p.uniforms.ph=ph;p.uniforms.amp=amp;p.vertexShader='uniform float ph,amp;\n'+p.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 float sd=sign(position.x),arm=step(.42,abs(position.x))*step(.95,position.y),leg=(1.-arm)*(1.-smoothstep(1.2,1.5,position.y));
 float K=amp*max(0.,-cos(ph)*sd)*1.5*leg*(1.-smoothstep(.62,.82,position.y));
