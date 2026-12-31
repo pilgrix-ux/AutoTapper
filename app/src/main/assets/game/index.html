@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14213d">
+  <title>Overdrive City</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+  <script>onerror=(m,u,l)=>{const d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#c00;white-space:pre-wrap;padding:40px 10px 10px';d.textContent='Error line '+l+': '+m;document.documentElement.append(d)}</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <div id="menu"><h1>Overdrive City</h1><div>Hold GO to move. Drag on the left to steer.<p id="ns">Buttons dead? Open this file in Chrome or Safari.</p></div>
+    <button data-c="run">Run</button><button data-c="car">Drive the Peugeot</button></div>
+  <div id="pop"></div><div id="hud"><div id="stats"><div id="spd">0</div>km/h<div id="info"></div><div id="bar"></div></div><button id="q">Graphics: high</button><button id="back">Change</button></div>
+  <div id="pad"><div id="joy"><i id="nub"></i></div><div id="btns"><button data-k="s">Brake</button><button data-k="g">GO</button><button data-k="j">Jump</button><button data-k="b">Boost</button></div></div>
+  <script src="js/game.js"></script>
+</body>
+</html>
