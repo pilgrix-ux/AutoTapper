@@ -1,0 +1,1 @@
+JAMB ACE v5 Android build target. The APK is assembled by the jamb-ace-android GitHub Actions workflow from the original offline study app source stored in this module.
