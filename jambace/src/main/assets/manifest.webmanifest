@@ -1,0 +1,18 @@
+{
+  "name": "JAMB ACE 2027",
+  "short_name": "JAMB ACE",
+  "description": "Offline-friendly 2027 UTME preparation and practice.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09111e",
+  "theme_color": "#09111e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
