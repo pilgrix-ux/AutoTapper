@@ -4,7 +4,9 @@
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
-        android:label="Overdrive City"
+        android:icon="@drawable/ic_jamb_ace"
+        android:label="JAMB ACE"
+        android:roundIcon="@drawable/ic_jamb_ace"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
@@ -12,7 +14,7 @@
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:screenOrientation="landscape">
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

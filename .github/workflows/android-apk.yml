@@ -1,8 +1,8 @@
-name: Build Overdrive City APK
+name: Build JAMB ACE APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, jamb-ace-android]
     paths:
       - "app/**"
       - "build.gradle"
@@ -43,6 +43,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Overdrive-City-debug-apk
+          name: JAMB-ACE-v5-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          if-no-files-found: error
+          retention-days: 30

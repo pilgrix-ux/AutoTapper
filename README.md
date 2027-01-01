@@ -1,17 +1,26 @@
-# Overdrive City — Android app
+# JAMB ACE v5 — Android application
 
-This repository packages the supplied Overdrive City game as an Android application.
+This branch packages the JAMB ACE v5 offline-friendly study and CBT app as an installable Android APK.
 
-## Project layout
+## Included app
+- 180 original syllabus-aligned practice questions across Use of English, Mathematics, Chemistry and Physics.
+- 20-question quick mock and 180-question / 120-minute full mock.
+- Study notes, hints, worked explanations, mistake bank and device-local progress.
+- 2027 JAMB roadmap and WAEC school-candidate registration reminders.
+- Historical research status and downloadable classification worksheet.
 
-- `app/src/main/java/com/pilgrix/overdrivecity/MainActivity.java` — Android WebView launcher.
-- `app/src/main/assets/game/index.html` — Game UI shell.
-- `app/src/main/assets/game/css/game.css` — Extracted styles.
-- `app/src/main/assets/game/js/game.js` — Original game engine with its two embedded GLB payloads moved to external asset URLs.
-- `app/src/main/assets/game/models/` — Required 3D model files.
+All bundled practice questions are labelled as original practice, not verified past JAMB questions. Historical question-frequency research remains incomplete and is described in the app.
+
+## Android implementation
+- Native Android WebView shell with local bundled assets.
+- Main app is portrait-oriented and works offline for bundled content.
+- Study data remains in the app's local WebView storage on this device.
+- Worksheet and progress exports are handled by Android and saved to Downloads / JAMB ACE.
+- External syllabus and archive links open in the browser.
+- The previous Overdrive City project assets remain in the repository under the existing game asset directory; they are not used as the JAMB ACE launch screen.
 
 ## Build
+GitHub Actions builds a debug APK on pushes to `jamb-ace-android` and on manual dispatch.
+The APK is uploaded as the `JAMB-ACE-v5-debug-apk` workflow artifact.
 
-The GitHub Actions workflow builds a debug APK on pushes to `main` and on manual dispatch.
-
-The two original GLB model files must be present at `app/src/main/assets/game/models/runner.glb` and `app/src/main/assets/game/models/peugeot.glb` before the game is playable. Their source metadata and CC BY 4.0 credits are in [ASSET_CREDITS.md](ASSET_CREDITS.md).
+Debug APKs are installable by sideloading on Android. They are for testing/distribution outside Play Store signing, not a Play Store release.
