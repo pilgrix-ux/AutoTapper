@@ -2,7 +2,7 @@ name: Build Overdrive City APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, jamb-ace-android]
     paths:
       - "app/**"
       - "build.gradle"
