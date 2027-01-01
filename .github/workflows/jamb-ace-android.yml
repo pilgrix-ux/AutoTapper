@@ -1,0 +1,55 @@
+name: Build JAMB ACE APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'jambace/**'
+      - 'settings.gradle'
+      - '.github/workflows/jamb-ace-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-jamb-ace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore and validate offline study app
+        run: python3 jambace/prepare_assets.py
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build installable Android APK
+        run: gradle :jambace:assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare APK and checksum
+        run: |
+          mkdir -p dist
+          cp jambace/build/outputs/apk/debug/jambace-debug.apk dist/JAMB_ACE_v5.apk
+          cd dist
+          sha256sum JAMB_ACE_v5.apk > JAMB_ACE_v5.apk.sha256
+
+      - name: Upload JAMB ACE APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jamb-ace-v5-android-apk
+          path: |
+            dist/JAMB_ACE_v5.apk
+            dist/JAMB_ACE_v5.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
